@@ -1,12 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
 import { db, auth } from "../../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, getDocs, query, where, doc, setDoc, getDoc } from "firebase/firestore";
 
 export default function TeacherPage() {
-  const router = useRouter(); 
+  const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [config, setConfig] = useState<any>({ classes: [], subjects: [], classTeacherOf: "", name: "" });
   const [selectedClass, setSelectedClass] = useState("");
@@ -31,9 +31,9 @@ export default function TeacherPage() {
           setConfig({
             ...d,
             classes: combinedClasses,
-            classTeacherOf: d.classTeacherOf || ""
+            classTeacherOf: d.classTeacherOf || "",
           });
-          setSelectedClass(d.classes[0] || d.classTeacherOf || "");
+          setSelectedClass(d.classes?.[0] || d.classTeacherOf || "");
           setSelectedSubject(d.subjects?.[0] || "");
         }
       }
@@ -55,7 +55,9 @@ export default function TeacherPage() {
     const load = async () => {
       try {
         const snap = await getDocs(query(collection(db, "students"), where("class", "==", selectedClass)));
-        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""));
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""));
         setStudents(list);
 
         if (entryMode === "academic") {
@@ -63,12 +65,12 @@ export default function TeacherPage() {
             const mSnap = await getDoc(doc(db, "students", s.id, "marks", selectedSubject));
             if (mSnap.exists()) {
               const m = mSnap.data();
-              ["t1", "m1", "t2", "m2", "exam"].forEach(f => {
+              ["t1", "m1", "t2", "m2", "exam"].forEach((f) => {
                 const el = document.getElementById(`${f}-${s.id}`) as HTMLInputElement;
                 if (el) el.value = m[f] !== undefined ? m[f] : "";
               });
             } else {
-              ["t1", "m1", "t2", "m2", "exam"].forEach(f => {
+              ["t1", "m1", "t2", "m2", "exam"].forEach((f) => {
                 const el = document.getElementById(`${f}-${s.id}`) as HTMLInputElement;
                 if (el) el.value = "";
               });
@@ -78,8 +80,12 @@ export default function TeacherPage() {
           const loadedCoCurricular: Record<string, any> = {};
           for (const s of list) {
             loadedCoCurricular[s.id] = {
-              sport_p1: "", sport_p2: "", sport_total: 0,
-              art_p1: "", art_p2: "", art_total: 0
+              sport_p1: "",
+              sport_p2: "",
+              sport_total: 0,
+              art_p1: "",
+              art_p2: "",
+              art_total: 0,
             };
             const sportSnap = await getDoc(doc(db, "students", s.id, "co_curricular", "sport"));
             if (sportSnap.exists()) {
@@ -112,14 +118,26 @@ export default function TeacherPage() {
     await setDoc(doc(db, "students", sid, "marks", selectedSubject), { [field]: final }, { merge: true });
   };
 
-  const saveCoCurricularField = async (studentId: string, activityType: "sport" | "creative_art", fieldPart: "p1" | "p2", rawValue: string) => {
+  const saveCoCurricularField = async (
+    studentId: string,
+    activityType: "sport" | "creative_art",
+    fieldPart: "p1" | "p2",
+    rawValue: string
+  ) => {
     const numVal = rawValue === "" ? "" : Number(rawValue);
     if (rawValue !== "" && (Number(rawValue) > 5 || Number(rawValue) < 0)) {
       alert(" ⚠️  Invalid Input! Marks must be between 0 and 5.");
       return;
     }
-    setCoCurricularMarks(prev => {
-      const currentStudentData = prev[studentId] || { sport_p1: "", sport_p2: "", sport_total: 0, art_p1: "", art_p2: "", art_total: 0 };
+    setCoCurricularMarks((prev) => {
+      const currentStudentData = prev[studentId] || {
+        sport_p1: "",
+        sport_p2: "",
+        sport_total: 0,
+        art_p1: "",
+        art_p2: "",
+        art_total: 0,
+      };
       const updated = { ...currentStudentData };
       if (activityType === "sport") {
         if (fieldPart === "p1") updated.sport_p1 = rawValue;
@@ -136,84 +154,130 @@ export default function TeacherPage() {
     await setDoc(doc(db, "students", studentId, "co_curricular", activityType), dbPayload, { merge: true });
   };
 
-  if (!user) return <div className="p-10 font-black uppercase text-xs tracking-widest text-center text-blue-900">Checking credentials...</div>;
+  const moveToNextStudentInput = (currentRowIndex: number, fieldKey: string) => {
+    const nextStudent = students[currentRowIndex + 1];
+    if (nextStudent) {
+      document.getElementById(`${fieldKey}-${nextStudent.id}`)?.focus();
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 flex items-center justify-center p-10 font-black uppercase text-xs tracking-widest text-white">
+        Checking credentials...
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-xs pb-12">
-      <div className="bg-[#11224D] text-white px-8 py-4 flex justify-between items-center shadow-md">
-        <div>
-          <div className="text-[10px] uppercase font-black text-blue-400 tracking-wider">ACTIVE INSTRUCTOR</div>
-          <div className="text-lg font-black tracking-wide uppercase">{config.name || "TEACHER PANEL"}</div>
+    <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 font-sans text-xs pb-4">
+      {/* Compact Top Bar with School Name, Motto & Teacher Info */}
+      <div className="bg-sky-950/90 text-white px-5 py-2.5 flex flex-wrap justify-between items-center gap-3 shadow-md border-b border-sky-400/30">
+        <div className="flex flex-wrap items-center gap-4">
+          <div>
+            <div className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+              NEW GENERATION SCHOOL
+            </div>
+            <div className="text-[9px] font-bold uppercase tracking-wide text-sky-200">
+              Preparation, Praying, Politeness and Performance
+            </div>
+          </div>
+          <div className="hidden sm:block h-7 w-px bg-sky-700" />
+          <div>
+            <div className="text-[9px] uppercase font-black text-sky-300 tracking-wider">
+              ACTIVE INSTRUCTOR
+            </div>
+            <div className="text-sm font-black tracking-wide uppercase text-white">
+              {config.name || "TEACHER PANEL"}
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setEntryMode(entryMode === "academic" ? "cocurricular" : "academic")}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[10px] tracking-wider px-4 py-2.5 rounded-md shadow border border-emerald-500 transition-all"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase text-[10px] tracking-wider px-3 py-1.5 rounded-md shadow border border-emerald-400/50 transition-all cursor-pointer"
           >
-            {entryMode === "academic" ? " 🏆  Go to Co-Curricular" : " 📖  Go to Academic Marks"}
+            {entryMode === "academic" ? "🏆 Go to Co-Curricular" : "📖 Go to Academic Marks"}
           </button>
 
           {config.classTeacherOf && (
-            <div className="flex items-center bg-slate-800/80 p-1 rounded-lg border border-slate-700 gap-1">
+            <div className="flex items-center bg-sky-900/90 p-1 rounded-md border border-sky-600 gap-1">
               <button
-                onClick={() => router.push(`/reports/midterm?class=${config.classTeacherOf.toUpperCase()}&term=${selectedTerm.replace(/\s+/g, "")}`)}
-                className="bg-[#3A6073] hover:bg-[#2B4C5E] text-white font-black uppercase text-[10px] tracking-wider px-3 py-2 rounded-md transition-all"
+                onClick={() =>
+                  router.push(
+                    `/reports/midterm?class=${config.classTeacherOf.toUpperCase()}&term=${selectedTerm.replace(/\s+/g, "")}`
+                  )
+                }
+                className="bg-sky-600 hover:bg-sky-500 text-white font-black uppercase text-[10px] tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer"
               >
-                📊  MID-TERMS ({config.classTeacherOf})
+                📊 MID-TERMS ({config.classTeacherOf})
               </button>
-              
-              {/* ANNUAL SHEETS TRIGGER BUTTON */}
+
               <button
                 onClick={() => router.push(`/reports/annual?class=${config.classTeacherOf.toUpperCase()}`)}
-                className="bg-[#D4A373] hover:bg-[#c59262] text-slate-900 font-black uppercase text-[10px] tracking-wider px-3 py-2 rounded-md transition-all"
+                className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black uppercase text-[10px] tracking-wider px-2.5 py-1 rounded transition-all cursor-pointer"
               >
-                🖨️  ANNUAL SHEETS ({config.classTeacherOf})
+                🖨️ ANNUAL SHEETS ({config.classTeacherOf})
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 mt-6">
-        <div className="bg-white rounded-2xl border border-slate-300 p-6 shadow-sm mb-6 flex gap-4">
+      <div className="max-w-[1400px] mx-auto px-4 mt-3 space-y-3">
+        {/* Compact Filter Bar */}
+        <div className="bg-white/95 rounded-xl border border-sky-200 p-3 shadow-sm flex flex-col md:flex-row gap-3">
           <div className="flex-1">
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">TARGET MATRIX STREAM</label>
+            <label className="block text-[9px] font-black uppercase text-sky-800 tracking-wider mb-1">
+              TARGET MATRIX STREAM
+            </label>
             {entryMode === "academic" ? (
               <select
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="w-full bg-white text-slate-900 font-black uppercase text-sm px-4 py-3 rounded-xl border-2 border-slate-900 outline-none"
+                className="w-full bg-white text-slate-900 font-black uppercase text-xs px-3 py-2 rounded-lg border-2 border-sky-900 outline-none"
               >
                 {config.classes.map((c: string) => (
-                  <option key={c} value={c}>CLASS STREAM {c}</option>
+                  <option key={c} value={c}>
+                    CLASS STREAM {c}
+                  </option>
                 ))}
               </select>
             ) : (
-              <div className="w-full bg-slate-100 text-slate-800 font-black uppercase text-sm px-4 py-3 rounded-xl border-2 border-dashed border-slate-400">
+              <div className="w-full bg-sky-50 text-sky-950 font-black uppercase text-xs px-3 py-2 rounded-lg border-2 border-dashed border-sky-500">
                 CO-CURRICULAR FIELD MATRIX — STREAM {config.classTeacherOf} ONLY
               </div>
             )}
           </div>
+
           {entryMode === "academic" && (
             <div className="flex-1">
-              <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">ASSIGNED COURSE SUBJECT</label>
+              <label className="block text-[9px] font-black uppercase text-sky-800 tracking-wider mb-1">
+                ASSIGNED COURSE SUBJECT
+              </label>
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full bg-white text-slate-900 font-black uppercase text-sm px-4 py-3 rounded-xl border-2 border-slate-900 outline-none"
+                className="w-full bg-white text-slate-900 font-black uppercase text-xs px-3 py-2 rounded-lg border-2 border-sky-900 outline-none"
               >
                 {(config.subjects || []).map((s: string) => (
-                  <option key={s} value={s}>{s.toUpperCase()}</option>
+                  <option key={s} value={s}>
+                    {s.toUpperCase()}
+                  </option>
                 ))}
               </select>
             </div>
           )}
+
           <div className="flex-1">
-            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-wider mb-2">ASSESSMENT TARGET TERM</label>
+            <label className="block text-[9px] font-black uppercase text-sky-800 tracking-wider mb-1">
+              ASSESSMENT TARGET TERM
+            </label>
             <select
               value={selectedTerm}
               onChange={(e) => setSelectedTerm(e.target.value)}
-              className="w-full bg-white text-slate-900 font-black uppercase text-sm px-4 py-3 rounded-xl border-2 border-slate-900 outline-none"
+              className="w-full bg-white text-slate-900 font-black uppercase text-xs px-3 py-2 rounded-lg border-2 border-sky-900 outline-none"
             >
               <option value="ACADEMIC TERM 1">ACADEMIC TERM 1</option>
               <option value="ACADEMIC TERM 2">ACADEMIC TERM 2</option>
@@ -222,53 +286,59 @@ export default function TeacherPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-900 p-6 shadow-sm overflow-hidden">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h2 className="text-[#11224D] text-md font-black uppercase tracking-wide">
-                {entryMode === "academic" ? "MARKS GRADING DASHBOARD" : "CO-CURRICULAR SKILLS EVALUATION"}
-              </h2>
-            </div>
+        {/* Marks Table Card with Sticky Student Names & Compact Viewport Height */}
+        <div className="bg-white/95 rounded-xl border-2 border-sky-950 p-3.5 shadow-md">
+          <div className="flex justify-between items-center mb-2.5">
+            <h2 className="text-sky-950 text-sm font-black uppercase tracking-wide">
+              {entryMode === "academic" ? "MARKS GRADING DASHBOARD" : "CO-CURRICULAR SKILLS EVALUATION"}
+            </h2>
             {entryMode === "academic" && (
-              <div className="flex items-center gap-3">
-                <span className="font-black text-[10px] uppercase text-slate-500">PAPER MAX:</span>
+              <div className="flex items-center gap-2">
+                <span className="font-black text-[10px] uppercase text-sky-900">PAPER MAX:</span>
                 <input
                   type="number"
                   value={outOf}
                   onChange={(e) => setOutOf(Number(e.target.value))}
-                  className="w-16 text-slate-900 font-black p-2 text-center rounded-xl border-2 border-slate-900 text-xs"
+                  className="w-16 text-slate-900 font-black p-1.5 text-center rounded-lg border-2 border-sky-900 text-xs"
                 />
               </div>
             )}
           </div>
-          <div className="border-2 border-slate-900 rounded-xl overflow-hidden">
+
+          <div className="border-2 border-sky-950 rounded-lg overflow-x-auto max-h-[62vh] overflow-y-auto">
             {entryMode === "academic" ? (
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-slate-50 uppercase text-[10px] font-black text-slate-800 border-b-2 border-slate-900">
+              <table className="w-full min-w-[780px] text-left border-collapse">
+                <thead className="bg-sky-100 uppercase text-[10px] font-black text-sky-950 border-b-2 border-sky-950 sticky top-0 z-30">
                   <tr>
-                    <th className="p-4 border-r border-slate-300 w-2/5">STUDENT REGISTER ENTRY</th>
-                    {["TEST 1 (/50)", "MID 1 (/50)", "TEST 2 (/50)", "MID 2 (/50)", "FINAL EXAM (/50)"].map(h => (
-                      <th key={h} className="border-r border-slate-300 p-2 text-center">{h}</th>
+                    <th className="p-2.5 border-r border-sky-300 min-w-[220px] sticky left-0 z-40 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                      STUDENT REGISTER ENTRY
+                    </th>
+                    {["TEST 1 (/50)", "MID 1 (/50)", "TEST 2 (/50)", "MID 2 (/50)", "FINAL EXAM (/50)"].map((h) => (
+                      <th key={h} className="border-r border-sky-300 p-2 text-center min-w-[110px]">
+                        {h}
+                      </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y-2 divide-slate-200">
+                <tbody className="divide-y divide-sky-200">
                   {students.map((s, idx) => (
-                    <tr key={s.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="p-4 font-black uppercase border-r border-slate-300 text-[#11224D]">{s.name}</td>
-                      {["t1", "m1", "t2", "m2", "exam"].map(f => (
-                        <td key={f} className="p-2 border-r border-slate-300">
+                    <tr key={s.id} className="hover:bg-sky-50/80 transition-colors group">
+                      <td className="p-2.5 font-black uppercase border-r border-sky-300 text-sky-950 bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                        {s.name}
+                      </td>
+                      {["t1", "m1", "t2", "m2", "exam"].map((f) => (
+                        <td key={f} className="p-1.5 border-r border-sky-200">
                           <input
                             id={`${f}-${s.id}`}
                             type="number"
                             onBlur={(e) => saveAcademic(s.id, f, e.target.value)}
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
-                                const nextStudent = students[idx + 1];
-                                if (nextStudent) document.getElementById(`${f}-${nextStudent.id}`)?.focus();
+                                e.preventDefault();
+                                moveToNextStudentInput(idx, f);
                               }
                             }}
-                            className="w-full max-w-[100px] mx-auto block p-2 text-center font-black rounded-xl border-2 border-slate-300 text-sm"
+                            className="w-full max-w-[95px] mx-auto block p-1.5 text-center font-black rounded-lg border-2 border-sky-300 focus:border-sky-700 outline-none text-xs bg-white"
                             placeholder="0"
                           />
                         </td>
@@ -278,72 +348,124 @@ export default function TeacherPage() {
                 </tbody>
               </table>
             ) : (
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-emerald-50/60 uppercase text-[10px] font-black text-slate-800 border-b-2 border-slate-900">
+              <table className="w-full min-w-[820px] text-left border-collapse">
+                <thead className="bg-emerald-50 uppercase text-[10px] font-black text-slate-800 border-b-2 border-sky-950 sticky top-0 z-30">
                   <tr>
-                    <th rowSpan={2} className="p-4 border-r border-slate-300 w-2/5 align-middle">STUDENT REGISTER ENTRY</th>
-                    <th colSpan={3} className="border-r border-slate-300 p-3 text-center bg-green-50 tracking-wider font-black text-green-950">SPORT ACTIVITIES</th>
-                    <th colSpan={3} className="p-3 text-center bg-teal-50 tracking-wider font-black text-teal-950">CREATIVE ARTS</th>
+                    <th
+                      rowSpan={2}
+                      className="p-2.5 border-r border-sky-300 min-w-[220px] align-middle sticky left-0 z-40 bg-emerald-50 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]"
+                    >
+                      STUDENT REGISTER ENTRY
+                    </th>
+                    <th colSpan={3} className="border-r border-sky-300 p-2 text-center bg-green-100/80 tracking-wider font-black text-green-950">
+                      SPORT ACTIVITIES
+                    </th>
+                    <th colSpan={3} className="p-2 text-center bg-teal-100/80 tracking-wider font-black text-teal-950">
+                      CREATIVE ARTS
+                    </th>
                   </tr>
-                  <tr className="bg-slate-100 text-[9px] border-b-2 border-slate-900 text-slate-600">
-                    <th className="border-r border-slate-300 p-2 text-center w-[10%]">Part 1 (/5)</th>
-                    <th className="border-r border-slate-300 p-2 text-center w-[10%]">Part 2 (/5)</th>
-                    <th className="border-r border-slate-300 p-2 text-center bg-green-100/60 font-black text-green-900 w-[10%]">Total (/10)</th>
-                    <th className="border-r border-slate-300 p-2 text-center w-[10%]">Part 1 (/5)</th>
-                    <th className="border-r border-slate-300 p-2 text-center w-[10%]">Part 2 (/5)</th>
-                    <th className="p-2 text-center bg-teal-100/60 font-black text-teal-900 w-[10%]">Total (/10)</th>
+                  <tr className="bg-sky-100 text-[9px] border-b-2 border-sky-950 text-sky-900">
+                    <th className="border-r border-sky-300 p-1.5 text-center min-w-[85px]">Part 1 (/5)</th>
+                    <th className="border-r border-sky-300 p-1.5 text-center min-w-[85px]">Part 2 (/5)</th>
+                    <th className="border-r border-sky-300 p-1.5 text-center bg-green-100 font-black text-green-950 min-w-[85px]">
+                      Total (/10)
+                    </th>
+                    <th className="border-r border-sky-300 p-1.5 text-center min-w-[85px]">Part 1 (/5)</th>
+                    <th className="border-r border-sky-300 p-1.5 text-center min-w-[85px]">Part 2 (/5)</th>
+                    <th className="p-1.5 text-center bg-teal-100 font-black text-teal-950 min-w-[85px]">Total (/10)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y-2 divide-slate-200">
-                  {students.map((s) => {
-                    const currentMarks = coCurricularMarks[s.id] || { sport_p1: "", sport_p2: "", sport_total: 0, art_p1: "", art_p2: "", art_total: 0 };
+                <tbody className="divide-y divide-sky-200">
+                  {students.map((s, idx) => {
+                    const currentMarks = coCurricularMarks[s.id] || {
+                      sport_p1: "",
+                      sport_p2: "",
+                      sport_total: 0,
+                      art_p1: "",
+                      art_p2: "",
+                      art_total: 0,
+                    };
                     return (
-                      <tr key={s.id} className="hover:bg-emerald-50/20 transition-colors">
-                        <td className="p-4 font-black uppercase border-r border-slate-300 text-slate-900">{s.name}</td>
-                        <td className="p-2 border-r border-slate-300">
+                      <tr key={s.id} className="hover:bg-sky-50/60 transition-colors group">
+                        <td className="p-2.5 font-black uppercase border-r border-sky-300 text-sky-950 bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                          {s.name}
+                        </td>
+                        <td className="p-1.5 border-r border-sky-200">
                           <input
+                            id={`sport_p1-${s.id}`}
                             type="number"
-                            min={0} max={5}
+                            min={0}
+                            max={5}
                             value={currentMarks.sport_p1}
                             onChange={(e) => saveCoCurricularField(s.id, "sport", "p1", e.target.value)}
-                            className="w-full max-w-[80px] mx-auto block p-2 text-center font-black rounded-xl border-2 border-slate-300 text-sm"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                moveToNextStudentInput(idx, "sport_p1");
+                              }
+                            }}
+                            className="w-full max-w-[75px] mx-auto block p-1.5 text-center font-black rounded-lg border-2 border-sky-300 focus:border-sky-700 outline-none text-xs bg-white"
                             placeholder="/5"
                           />
                         </td>
-                        <td className="p-2 border-r border-slate-300">
+                        <td className="p-1.5 border-r border-sky-200">
                           <input
+                            id={`sport_p2-${s.id}`}
                             type="number"
-                            min={0} max={5}
+                            min={0}
+                            max={5}
                             value={currentMarks.sport_p2}
                             onChange={(e) => saveCoCurricularField(s.id, "sport", "p2", e.target.value)}
-                            className="w-full max-w-[80px] mx-auto block p-2 text-center font-black rounded-xl border-2 border-slate-300 text-sm"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                moveToNextStudentInput(idx, "sport_p2");
+                              }
+                            }}
+                            className="w-full max-w-[75px] mx-auto block p-1.5 text-center font-black rounded-lg border-2 border-sky-300 focus:border-sky-700 outline-none text-xs bg-white"
                             placeholder="/5"
                           />
                         </td>
-                        <td className="p-4 text-center font-black bg-green-50 text-green-700 text-md border-r border-slate-300">
+                        <td className="p-2 text-center font-black bg-green-50 text-green-800 text-xs border-r border-sky-200">
                           {currentMarks.sport_total}
                         </td>
-                        <td className="p-2 border-r border-slate-300">
+                        <td className="p-1.5 border-r border-sky-200">
                           <input
+                            id={`art_p1-${s.id}`}
                             type="number"
-                            min={0} max={5}
+                            min={0}
+                            max={5}
                             value={currentMarks.art_p1}
                             onChange={(e) => saveCoCurricularField(s.id, "creative_art", "p1", e.target.value)}
-                            className="w-full max-w-[80px] mx-auto block p-2 text-center font-black rounded-xl border-2 border-slate-300 text-sm"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                moveToNextStudentInput(idx, "art_p1");
+                              }
+                            }}
+                            className="w-full max-w-[75px] mx-auto block p-1.5 text-center font-black rounded-lg border-2 border-sky-300 focus:border-sky-700 outline-none text-xs bg-white"
                             placeholder="/5"
                           />
                         </td>
-                        <td className="p-2 border-r border-slate-300">
+                        <td className="p-1.5 border-r border-sky-200">
                           <input
+                            id={`art_p2-${s.id}`}
                             type="number"
-                            min={0} max={5}
+                            min={0}
+                            max={5}
                             value={currentMarks.art_p2}
                             onChange={(e) => saveCoCurricularField(s.id, "creative_art", "p2", e.target.value)}
-                            className="w-full max-w-[80px] mx-auto block p-2 text-center font-black rounded-xl border-2 border-slate-300 text-sm"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                moveToNextStudentInput(idx, "art_p2");
+                              }
+                            }}
+                            className="w-full max-w-[75px] mx-auto block p-1.5 text-center font-black rounded-lg border-2 border-sky-300 focus:border-sky-700 outline-none text-xs bg-white"
                             placeholder="/5"
                           />
                         </td>
-                        <td className="p-4 text-center font-black bg-teal-50 text-teal-700 text-md">
+                        <td className="p-2 text-center font-black bg-teal-50 text-teal-800 text-xs">
                           {currentMarks.art_total}
                         </td>
                       </tr>

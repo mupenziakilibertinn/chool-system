@@ -50,47 +50,51 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#0B1F4A] via-[#132E6B] to-[#091736] flex flex-col justify-center items-center font-sans px-4 py-10">
-      {/* Subtle decorative glow accents */}
-      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-amber-400/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-indigo-950 via-blue-900 to-emerald-950 flex flex-col justify-center items-center font-sans px-4 py-10">
+      {/* Vibrant glowing color orbs across the background */}
+      <div className="pointer-events-none absolute -top-20 -left-20 h-80 w-80 rounded-full bg-gradient-to-tr from-pink-500 via-amber-400 to-yellow-300 opacity-35 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-gradient-to-bl from-cyan-400 via-sky-500 to-indigo-600 opacity-35 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-gradient-to-tr from-emerald-400 via-teal-400 to-lime-300 opacity-30 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-10 right-10 h-64 w-64 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-500 opacity-25 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl bg-white/95 backdrop-blur-md border border-amber-300/60 shadow-[0_24px_60px_-15px_rgba(4,12,32,0.65)] overflow-hidden">
-        {/* Top gold & royal navy accent bar */}
-        <div className="h-2 w-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500" />
+      <div className="relative z-10 w-full max-w-md rounded-3xl bg-white shadow-[0_25px_70px_-15px_rgba(0,0,0,0.65)] ring-4 ring-amber-400/70 overflow-hidden">
+        {/* Vibrant multi-color top banner */}
+        <div className="h-3 w-full bg-gradient-to-r from-rose-500 via-amber-400 via-emerald-400 via-cyan-400 to-violet-600" />
 
-        <div className="p-7 sm:p-8">
-          {/* Crest / Badge */}
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-[#0F172A] text-amber-300 shadow-md ring-2 ring-amber-400/50 font-black text-base tracking-tight">
+        <div className="p-7 sm:p-8 bg-gradient-to-b from-sky-50/70 via-white to-amber-50/50">
+          {/* Colorful Crest Badge */}
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-emerald-500 text-amber-200 shadow-lg shadow-indigo-500/30 ring-4 ring-amber-300 font-black text-lg tracking-wider">
             NGS
           </div>
 
-          <h2 className="text-center text-xl font-black text-[#0F172A] uppercase tracking-wider">
+          <h2 className="text-center text-xl font-black bg-gradient-to-r from-blue-900 via-indigo-700 to-emerald-700 bg-clip-text text-transparent uppercase tracking-wider">
             NGS SYSTEM PORTAL
           </h2>
-          <p className="text-center text-[10px] text-[#1E3A8A] font-extrabold uppercase tracking-widest mt-1">
+          <p className="text-center text-[10px] text-amber-600 font-black uppercase tracking-widest mt-1">
             NEW GENERATION SCHOOL MANAGEMENT HUB
           </p>
 
-          {/* School Motto & Slogan */}
-          <div className="mt-4 mb-6 rounded-2xl bg-gradient-to-r from-amber-50 via-[#EFF6FF] to-amber-50 border border-amber-200/90 px-4 py-3 text-center shadow-inner">
-            <p className="text-[11px] font-black uppercase tracking-wide text-[#0F172A]">
+          {/* Vibrant School Motto & Slogan Box */}
+          <div className="mt-4 mb-6 rounded-2xl bg-gradient-to-r from-amber-100 via-sky-100 to-emerald-100 border-2 border-amber-300 px-4 py-3.5 text-center shadow-sm">
+            <p className="text-[11px] font-black uppercase tracking-wide bg-gradient-to-r from-blue-950 via-indigo-800 to-teal-800 bg-clip-text text-transparent">
               Preparation, Praying, Politeness and Performance
             </p>
-            <p className="mt-1 text-[11px] font-extrabold italic tracking-wide text-amber-700">
-              Forward Ever, Backward Never
-            </p>
+            <div className="mt-2 inline-block rounded-full bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 px-3.5 py-1 shadow-sm">
+              <p className="text-[11px] font-black italic tracking-wide text-white">
+                Forward Ever, Backward Never
+              </p>
+            </div>
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 border-2 border-red-200 text-red-700 font-black rounded-xl text-center uppercase text-[10px] mb-4">
+            <div className="p-3 bg-gradient-to-r from-rose-100 to-red-100 border-2 border-rose-400 text-rose-800 font-black rounded-xl text-center uppercase text-[10px] mb-4 shadow-sm">
               ⚠️ {error}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="inline-block rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-blue-900 mb-1.5">
                 Authorized ID Email
               </label>
               <input
@@ -98,13 +102,13 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-50/80 focus:bg-white border-2 border-slate-900 focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10 rounded-xl p-3.5 text-xs font-black text-slate-900 placeholder-slate-400 outline-none transition-all"
+                className="w-full bg-gradient-to-r from-sky-50 to-indigo-50/60 focus:from-white focus:to-white border-2 border-indigo-900 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-300/50 rounded-xl p-3.5 text-xs font-black text-slate-900 placeholder-slate-400 outline-none transition-all"
                 placeholder="teacher@gmail.com"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-900 mb-1.5">
                 Security Access Key
               </label>
               <div className="relative">
@@ -113,13 +117,13 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-50/80 focus:bg-white border-2 border-slate-900 focus:border-[#1E3A8A] focus:ring-4 focus:ring-blue-900/10 rounded-xl p-3.5 pr-16 text-xs font-black text-slate-900 placeholder-slate-400 outline-none transition-all"
+                  className="w-full bg-gradient-to-r from-amber-50/80 to-rose-50/50 focus:from-white focus:to-white border-2 border-indigo-900 focus:border-fuchsia-600 focus:ring-4 focus:ring-fuchsia-300/50 rounded-xl p-3.5 pr-16 text-xs font-black text-slate-900 placeholder-slate-400 outline-none transition-all"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-slate-200/80 hover:bg-amber-100 text-slate-800 hover:text-amber-900 px-2 py-1 text-[9px] font-black uppercase tracking-wider transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 hover:from-emerald-400 hover:to-teal-500 text-slate-950 hover:text-white px-2.5 py-1 text-[9px] font-black uppercase tracking-wider shadow-sm transition-all cursor-pointer"
                 >
                   {showPassword ? "HIDE" : "SHOW"}
                 </button>
@@ -129,15 +133,15 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#0F172A] hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 text-white py-3.5 rounded-xl font-black uppercase tracking-wider text-xs transition-all duration-200 shadow-lg shadow-blue-950/25 disabled:opacity-60 mt-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-blue-700 via-indigo-600 via-emerald-600 to-teal-600 hover:from-fuchsia-600 hover:via-rose-500 hover:to-amber-500 text-white py-3.5 rounded-xl font-black uppercase tracking-wider text-xs transition-all duration-300 shadow-lg shadow-indigo-600/35 disabled:opacity-60 mt-2 cursor-pointer"
             >
               {loading ? "VERIFYING MATRIX AUTH..." : "SECURE SYSTEM SIGN IN"}
             </button>
           </form>
         </div>
 
-        <div className="bg-slate-50 border-t border-slate-200/80 px-6 py-3 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="bg-gradient-to-r from-indigo-950 via-blue-900 to-emerald-950 px-6 py-3 text-center">
+          <p className="text-[10px] font-black uppercase tracking-widest text-amber-300">
             NEW GENERATION SCHOOL MANAGEMENT HUB
           </p>
         </div>

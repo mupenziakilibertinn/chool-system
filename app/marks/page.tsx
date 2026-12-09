@@ -15,7 +15,6 @@ export default function MarksEntryPage() {
   const [loading, setLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [validationError, setValidationError] = useState<string | null>(null);
-
   const [coCurricularMarks, setCoCurricularMarks] = useState<any>({});
   const [coCurricularLoading, setCoCurricularLoading] = useState(false);
 
@@ -75,6 +74,7 @@ export default function MarksEntryPage() {
         .map((d) => ({ id: d.id, ...(d.data() as { name?: string; class?: string }) }))
         .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
       setStudents(sortedStudents);
+
       let loadedMarks: any = {};
       let loadedCoCurricular: any = {};
       await Promise.all(
@@ -101,6 +101,7 @@ export default function MarksEntryPage() {
   const isFrench = selectedAlloc?.subject?.toUpperCase().trim() === "FRENCH";
   const isP6 = selectedAlloc?.class?.toUpperCase().trim() === "P6";
   const isFrenchP1P5 = isFrench && !isP6;
+
   const getCellConfiguration = (assessmentKey: string) => {
     const maxVal = isFrenchP1P5 ? 25 : 50;
     return {
@@ -157,14 +158,11 @@ export default function MarksEntryPage() {
     if (e.key === "Enter") {
       e.preventDefault();
       e.stopPropagation();
-
       const direction = e.shiftKey ? -1 : 1;
       const targetIdx = studentIdx + direction;
-
       if (targetIdx >= 0 && targetIdx < students.length) {
         const targetRefMap = isCoCurricular ? coInputsRef.current : inputsRef.current;
         const targetInput = targetRefMap[targetIdx]?.[cellKey];
-
         if (targetInput) {
           targetInput.focus();
           targetInput.select();
@@ -199,7 +197,12 @@ export default function MarksEntryPage() {
     }
   };
 
-  const handleCoCurricularExcelPaste = (e: React.ClipboardEvent<HTMLInputElement>, studentIndex: number, activityKey: string, typeKey: string) => {
+  const handleCoCurricularExcelPaste = (
+    e: React.ClipboardEvent<HTMLInputElement>,
+    studentIndex: number,
+    activityKey: string,
+    typeKey: string
+  ) => {
     e.preventDefault();
     setValidationError(null);
     const pastedData = e.clipboardData.getData("text");
@@ -253,7 +256,12 @@ export default function MarksEntryPage() {
     }
   };
 
-  const handleCoCurricularColumnAction = async (activityKey: string, typeKey: string, label: string, actionType: "copy" | "cut" | "clear") => {
+  const handleCoCurricularColumnAction = async (
+    activityKey: string,
+    typeKey: string,
+    label: string,
+    actionType: "copy" | "cut" | "clear"
+  ) => {
     setValidationError(null);
     const storageKey = `${selectedTerm}_${activityKey}_${typeKey}`;
     const targetScores = students.map((student) => {
@@ -351,14 +359,31 @@ export default function MarksEntryPage() {
     setCoCurricularLoading(false);
   };
 
-  if (authLoading) return <div className="text-center font-black p-10 text-blue-900 text-xs uppercase">Verifying Instructor Record...</div>;
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 flex items-center justify-center p-10 text-center font-black text-white text-xs uppercase tracking-wider">
+        Verifying Instructor Record...
+      </div>
+    );
+  }
+
   if (!teacherData) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 text-xs font-black text-gray-700">
-        <div className="bg-white p-6 rounded-2xl border-2 max-w-sm w-full space-y-4 shadow-sm">
-          <div className="text-center uppercase text-blue-900 font-black tracking-wider border-b pb-2">NGS Teacher System Login</div>
+      <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 flex items-center justify-center p-4 text-xs font-black text-gray-700">
+        <div className="bg-white p-6 rounded-2xl border-2 border-sky-900 max-w-sm w-full space-y-4 shadow-lg">
+          <div className="text-center space-y-1 border-b pb-2">
+            <div className="text-[10px] font-black uppercase tracking-wider text-amber-600">
+              NEW GENERATION SCHOOL
+            </div>
+            <div className="text-[9px] font-bold uppercase text-sky-800">
+              Preparation, Praying, Politeness and Performance
+            </div>
+            <div className="uppercase text-blue-950 font-black tracking-wider pt-1">
+              NGS Teacher System Login
+            </div>
+          </div>
           <div>
-            <label className="block mb-1 text-[9px] text-gray-400 uppercase">Registered Work Email</label>
+            <label className="block mb-1 text-[9px] text-gray-500 uppercase">Registered Work Email</label>
             <input
               type="email"
               value={userEmail}
@@ -375,7 +400,7 @@ export default function MarksEntryPage() {
                 verifyTeacherPermission(userEmail.trim().toLowerCase());
               }
             }}
-            className="w-full bg-blue-900 text-white py-3 rounded-xl uppercase tracking-wider text-[10px]"
+            className="w-full bg-blue-900 hover:bg-blue-950 text-white py-3 rounded-xl uppercase tracking-wider text-[10px] transition-colors cursor-pointer"
           >
             Access My Marks Sheet
           </button>
@@ -395,19 +420,32 @@ export default function MarksEntryPage() {
   const isDesignatedClassTeacher = selectedAlloc && teacherData.classTeacherOf === selectedAlloc.class;
 
   return (
-    <div className="min-h-screen bg-gray-50 text-xs font-sans pb-32 text-gray-800">
-      <div className="bg-blue-950 text-white p-4 font-black shadow">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-          <div>
-            <span className="text-[9px] text-blue-300 uppercase block tracking-wider">ACTIVE INSTRUCTOR</span>
-            <h1 className="text-sm uppercase tracking-wide">{teacherData.name}</h1>
+    <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 text-xs font-sans pb-10 text-gray-800">
+      {/* Top Bar with School Name, Motto & Teacher Controls */}
+      <div className="bg-sky-950/95 text-white px-4 py-2.5 font-black shadow-md border-b border-sky-400/30">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <div>
+              <span className="text-[10px] text-amber-300 uppercase block tracking-wider">
+                NEW GENERATION SCHOOL
+              </span>
+              <span className="text-[9px] text-sky-200 font-bold uppercase block tracking-wide">
+                Preparation, Praying, Politeness and Performance
+              </span>
+            </div>
+            <div className="hidden sm:block h-7 w-px bg-sky-700" />
+            <div>
+              <span className="text-[9px] text-sky-300 uppercase block tracking-wider">ACTIVE INSTRUCTOR</span>
+              <h1 className="text-sm uppercase tracking-wide text-white">{teacherData.name}</h1>
+            </div>
           </div>
-          <div className="flex gap-2">
+
+          <div className="flex flex-wrap gap-2">
             {teacherData.classTeacherOf && (
               <button
                 type="button"
                 onClick={() => router.push(`/reports?class=${teacherData.classTeacherOf}`)}
-                className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1.5 rounded-lg uppercase text-[9px] tracking-wider transition-all"
+                className="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3 py-1.5 rounded-lg uppercase text-[9px] tracking-wider transition-all cursor-pointer"
               >
                 Observe My Class Reports (Stream {teacherData.classTeacherOf})
               </button>
@@ -418,21 +456,23 @@ export default function MarksEntryPage() {
                 localStorage.removeItem("teacherEmail");
                 window.location.reload();
               }}
-              className="bg-red-900 text-white px-3 py-1.5 rounded-lg uppercase text-[9px]"
+              className="bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 rounded-lg uppercase text-[9px] transition-all cursor-pointer"
             >
               Sign Out
             </button>
           </div>
         </div>
       </div>
-      <div className="max-w-6xl mx-auto p-4 mt-4 space-y-6">
-        <div className="bg-white border-2 p-4 rounded-2xl shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 font-black">
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 mt-3 space-y-3.5">
+        {/* Stream & Term Selectors */}
+        <div className="bg-white/95 border-2 border-sky-900 p-3 rounded-2xl shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3 font-black">
           <div>
-            <label className="block text-[9px] text-gray-400 uppercase mb-1">Target Matrix Stream</label>
+            <label className="block text-[9px] text-sky-900 uppercase mb-1">Target Matrix Stream</label>
             <select
               value={selectedAlloc ? JSON.stringify(selectedAlloc) : ""}
               onChange={(e) => setSelectedAlloc(JSON.parse(e.target.value))}
-              className="w-full p-2.5 bg-white border-2 rounded-xl font-black uppercase text-xs"
+              className="w-full p-2 bg-white border-2 border-sky-900 rounded-xl font-black uppercase text-xs outline-none"
             >
               {teacherData.allocations?.map((a: any, index: number) => (
                 <option key={index} value={JSON.stringify(a)}>
@@ -442,11 +482,11 @@ export default function MarksEntryPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[9px] text-gray-400 uppercase mb-1">Assessment Target Term</label>
+            <label className="block text-[9px] text-sky-900 uppercase mb-1">Assessment Target Term</label>
             <select
               value={selectedTerm}
               onChange={(e) => setSelectedTerm(e.target.value)}
-              className="w-full p-2.5 bg-white border-2 rounded-xl font-black uppercase text-xs"
+              className="w-full p-2 bg-white border-2 border-sky-900 rounded-xl font-black uppercase text-xs outline-none"
             >
               <option value="term1">Academic Term 1</option>
               <option value="term2">Academic Term 2</option>
@@ -454,15 +494,16 @@ export default function MarksEntryPage() {
             </select>
           </div>
         </div>
+
         {selectedAlloc && (
-          <div className="bg-white border-2 rounded-2xl shadow-sm p-5 space-y-4">
-            <div className="flex justify-between items-center border-b pb-2 gap-4 flex-wrap">
+          <div className="bg-white/95 border-2 border-sky-950 rounded-2xl shadow-md p-3.5 sm:p-4 space-y-3">
+            <div className="flex justify-between items-center border-b border-sky-200 pb-2 gap-3 flex-wrap">
               <div>
                 <h2 className="font-black text-blue-950 uppercase text-xs">MARKS GRADING DASHBOARD</h2>
-                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
+                <p className="text-[9px] text-sky-800 font-bold uppercase tracking-wider mt-0.5">
                   Stream {selectedAlloc.class} Level • {selectedAlloc.subject}
                 </p>
-                <p className="text-[9px] text-green-600 font-bold uppercase">
+                <p className="text-[9px] text-emerald-700 font-bold uppercase">
                   💡 Press Enter to move down, Shift + Enter to move up!
                 </p>
               </div>
@@ -470,42 +511,46 @@ export default function MarksEntryPage() {
                 type="button"
                 onClick={handleSaveMarks}
                 disabled={loading || !!validationError}
-                className={`font-black text-[10px] uppercase px-5 py-2.5 rounded-xl transition-all shadow text-white ${
-                  validationError ? "bg-gray-400 cursor-not-allowed" : "bg-green-700 hover:bg-green-800"
+                className={`font-black text-[10px] uppercase px-4 py-2 rounded-xl transition-all shadow text-white cursor-pointer ${
+                  validationError ? "bg-gray-400 cursor-not-allowed" : "bg-emerald-700 hover:bg-emerald-800"
                 }`}
               >
                 {loading ? "SAVING..." : "COMMIT & LOCK TERM MARKS 💾"}
               </button>
             </div>
+
             {validationError && (
-              <div className="bg-rose-50 border-2 border-rose-300 p-3.5 rounded-xl font-black text-rose-700 text-xs uppercase tracking-wide">
+              <div className="bg-rose-50 border-2 border-rose-300 p-3 rounded-xl font-black text-rose-700 text-xs uppercase tracking-wide">
                 {validationError}
               </div>
             )}
-            <div className="overflow-x-auto">
-              <table className="w-full text-center border-collapse border-2 border-black font-black text-xs min-w-[700px]">
-                <thead className="bg-gray-100 border-b-2 border-black uppercase text-[9px] tracking-wider">
+
+            <div className="overflow-x-auto max-h-[60vh] overflow-y-auto border-2 border-black rounded-lg">
+              <table className="w-full text-center border-collapse font-black text-xs min-w-[760px]">
+                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider sticky top-0 z-30">
                   <tr>
-                    <th className="p-3 text-left w-[25%] border-r border-black align-middle">STUDENT REGISTER ENTRY</th>
+                    <th className="p-2.5 text-left min-w-[210px] w-[25%] border-r border-black align-middle sticky left-0 z-40 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
+                      STUDENT REGISTER ENTRY
+                    </th>
                     {assessmentsList.map((key) => {
                       const { maxMarkLabel: currentLabel } = getCellConfiguration(key);
                       return (
-                        <th key={key} className="p-2 border-r border-black w-[15%]">
+                        <th key={key} className="p-2 border-r border-black min-w-[115px] w-[15%]">
                           <div className="text-gray-900 text-[10px]">
                             {assessmentLabels[key]} ({currentLabel})
                           </div>
-                          <div className="flex items-center justify-center gap-1 mt-1.5 font-bold text-[8px] tracking-tight">
+                          <div className="flex items-center justify-center gap-1 mt-1 font-bold text-[8px] tracking-tight">
                             <button
                               type="button"
                               onClick={() => handleColumnAction(key, "copy")}
-                              className="bg-blue-50 border text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100 transition-colors"
+                              className="bg-blue-50 border border-blue-200 text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-100 transition-colors cursor-pointer"
                             >
                               COPY
                             </button>
                             <button
                               type="button"
                               onClick={() => handleColumnAction(key, "cut")}
-                              className="bg-amber-50 border text-amber-700 px-1.5 py-0.5 rounded hover:bg-amber-100 transition-colors"
+                              className="bg-amber-50 border border-amber-200 text-amber-700 px-1.5 py-0.5 rounded hover:bg-amber-100 transition-colors cursor-pointer"
                             >
                               CUT
                             </button>
@@ -516,7 +561,7 @@ export default function MarksEntryPage() {
                                   handleColumnAction(key, "clear");
                                 }
                               }}
-                              className="bg-rose-50 border text-rose-700 px-1 py-0.5 rounded hover:bg-rose-100 transition-colors"
+                              className="bg-rose-50 border border-rose-200 text-rose-700 px-1 py-0.5 rounded hover:bg-rose-100 transition-colors cursor-pointer"
                             >
                               CLEAR
                             </button>
@@ -530,8 +575,10 @@ export default function MarksEntryPage() {
                   {students.map((student, idx) => {
                     const studentRecord = marks[student.id] || {};
                     return (
-                      <tr key={student.id} className="border-b border-black font-bold h-12 text-gray-900 hover:bg-gray-50/60">
-                        <td className="p-3 text-left font-black uppercase text-blue-950 border-r border-black">{student.name}</td>
+                      <tr key={student.id} className="border-b border-black font-bold h-11 text-gray-900 hover:bg-sky-50/60 group">
+                        <td className="p-2.5 text-left font-black uppercase text-blue-950 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                          {student.name}
+                        </td>
                         {assessmentsList.map((key) => {
                           const rawVal = studentRecord[`${selectedTerm}_${key}`];
                           const hasMark = rawVal !== undefined && rawVal !== null && rawVal !== "";
@@ -540,7 +587,7 @@ export default function MarksEntryPage() {
                           const isInvalid = hasMark && (currentVal > dynamicMax || currentVal < 0);
                           const isFailing = hasMark && !isInvalid && currentVal < dynamicPass;
                           return (
-                            <td key={key} className="p-2 border-r border-black">
+                            <td key={key} className="p-1.5 border-r border-black">
                               <input
                                 type="number"
                                 min={0}
@@ -567,14 +614,17 @@ export default function MarksEntryPage() {
                       </tr>
                     );
                   })}
-                  <tr className="bg-blue-50/50 text-[9px] font-black tracking-wide text-blue-950 border-t-2 border-black h-16">
-                    <td className="p-3 text-left font-black uppercase bg-blue-900 text-white border-r border-black">
+                  <tr className="bg-blue-50/70 text-[9px] font-black tracking-wide text-blue-950 border-t-2 border-black h-14">
+                    <td className="p-2.5 text-left font-black uppercase bg-blue-900 text-white border-r border-black sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
                       📊 COHORT LIVE INSIGHTS SUMMARY
                     </td>
                     {assessmentsList.map((key) => {
                       const stats = getAssessmentMetrics(key);
                       return (
-                        <td key={key} className="p-2 border-r border-black text-center align-middle space-y-0.5 text-[8px] leading-tight font-extrabold">
+                        <td
+                          key={key}
+                          className="p-1.5 border-r border-black text-center align-middle space-y-0.5 text-[8px] leading-tight font-extrabold"
+                        >
                           {stats.totalCounted > 0 ? (
                             <>
                               <div className="text-blue-700">
@@ -584,7 +634,10 @@ export default function MarksEntryPage() {
                                 PASS: <span className="text-gray-900">{stats.passRate}%</span>
                               </div>
                               <div className="text-gray-500">
-                                RANGE: <span className="text-gray-900">{stats.lowest} — {stats.highest}</span>
+                                RANGE:{" "}
+                                <span className="text-gray-900">
+                                  {stats.lowest} — {stats.highest}
+                                </span>
                               </div>
                             </>
                           ) : (
@@ -602,13 +655,13 @@ export default function MarksEntryPage() {
 
         {/* Co-Curricular Table Panel */}
         {selectedAlloc && (
-          <div className="bg-white border-2 rounded-2xl shadow-sm p-5 space-y-4">
-            <div className="flex justify-between items-center border-b pb-2 gap-4 flex-wrap">
+          <div className="bg-white/95 border-2 border-sky-950 rounded-2xl shadow-md p-3.5 sm:p-4 space-y-3">
+            <div className="flex justify-between items-center border-b border-sky-200 pb-2 gap-3 flex-wrap">
               <div>
                 <h2 className="font-black text-neutral-900 uppercase text-xs flex items-center gap-1.5">
                   🌟 CO-CURRICULAR RESPONSIBILITY WORKSPACE
                 </h2>
-                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
+                <p className="text-[9px] text-sky-800 font-bold uppercase tracking-wider mt-0.5">
                   Stream {selectedAlloc.class} Domain Control Panel (Sports & Creative Art Only)
                 </p>
               </div>
@@ -617,37 +670,40 @@ export default function MarksEntryPage() {
                   type="button"
                   onClick={handleSaveCoCurricular}
                   disabled={coCurricularLoading || !!validationError}
-                  className={`font-black text-[10px] uppercase px-5 py-2.5 rounded-xl transition-all shadow text-white ${
+                  className={`font-black text-[10px] uppercase px-4 py-2 rounded-xl transition-all shadow text-white cursor-pointer ${
                     validationError ? "bg-gray-400 cursor-not-allowed" : "bg-neutral-800 hover:bg-neutral-900"
                   }`}
                 >
                   {coCurricularLoading ? "LOCKING..." : "SAVE CO-CURRICULAR ASSESSMENTS ✨"}
                 </button>
               ) : (
-                <span className="text-[9px] text-amber-600 font-black uppercase bg-amber-50 p-2.5 border rounded-xl max-w-xs text-right">
+                <span className="text-[9px] text-amber-700 font-black uppercase bg-amber-50 px-3 py-2 border border-amber-300 rounded-xl max-w-xs text-right">
                   🔒 View Only Mode (Granted only to designated class stream teacher)
                 </span>
               )}
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-center border-collapse border-2 border-black font-black text-xs min-w-[700px]">
-                <thead className="bg-neutral-100 border-b-2 border-black uppercase text-[9px] tracking-wider">
+
+            <div className="overflow-x-auto max-h-[55vh] overflow-y-auto border-2 border-black rounded-lg">
+              <table className="w-full text-center border-collapse font-black text-xs min-w-[760px]">
+                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider sticky top-0 z-30">
                   <tr>
-                    <th className="p-3 text-left w-[25%] border-r border-black align-middle">STUDENT LIST</th>
+                    <th className="p-2.5 text-left min-w-[210px] w-[25%] border-r border-black align-middle sticky left-0 z-40 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
+                      STUDENT LIST
+                    </th>
                     {[
                       { act: "sports", type: "test", key: "sports_test", lbl: "SPORTS TEST (/5)" },
                       { act: "sports", type: "exam", key: "sports_exam", lbl: "SPORTS EXAM (/5)" },
                       { act: "art", type: "test", key: "art_test", lbl: "ART TEST (/5)" },
                       { act: "art", type: "exam", key: "art_exam", lbl: "ART EXAM (/5)" },
                     ].map((col) => (
-                      <th key={col.key} className="p-2 border-r border-black w-[18.75%]">
+                      <th key={col.key} className="p-2 border-r border-black min-w-[130px] w-[18.75%]">
                         <div>{col.lbl}</div>
-                        <div className="flex items-center justify-center gap-1 mt-1.5 font-bold text-[8px] tracking-tight">
+                        <div className="flex items-center justify-center gap-1 mt-1 font-bold text-[8px] tracking-tight">
                           <button
                             type="button"
                             disabled={!isDesignatedClassTeacher}
                             onClick={() => handleCoCurricularColumnAction(col.act, col.type, col.lbl, "copy")}
-                            className="bg-blue-50 border text-blue-700 px-1 py-0.5 rounded hover:bg-blue-100 disabled:opacity-50"
+                            className="bg-blue-50 border border-blue-200 text-blue-700 px-1 py-0.5 rounded hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
                           >
                             COPY
                           </button>
@@ -655,7 +711,7 @@ export default function MarksEntryPage() {
                             type="button"
                             disabled={!isDesignatedClassTeacher}
                             onClick={() => handleCoCurricularColumnAction(col.act, col.type, col.lbl, "cut")}
-                            className="bg-amber-50 border text-amber-700 px-1 py-0.5 rounded hover:bg-amber-100 disabled:opacity-50"
+                            className="bg-amber-50 border border-amber-200 text-amber-700 px-1 py-0.5 rounded hover:bg-amber-100 disabled:opacity-50 cursor-pointer"
                           >
                             CUT
                           </button>
@@ -667,7 +723,7 @@ export default function MarksEntryPage() {
                                 handleCoCurricularColumnAction(col.act, col.type, col.lbl, "clear");
                               }
                             }}
-                            className="bg-rose-50 border text-rose-700 px-1 py-0.5 rounded hover:bg-rose-100 disabled:opacity-50"
+                            className="bg-rose-50 border border-rose-200 text-rose-700 px-1 py-0.5 rounded hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
                           >
                             CLEAR
                           </button>
@@ -684,11 +740,15 @@ export default function MarksEntryPage() {
                     const artTest = coRecord[`${selectedTerm}_art_test`] ?? "";
                     const artExam = coRecord[`${selectedTerm}_art_exam`] ?? "";
                     return (
-                      <tr key={`co_${student.id}`} className="border-b border-black font-bold h-12 text-gray-900 hover:bg-gray-50/60">
-                        <td className="p-3 text-left font-black uppercase text-neutral-800 border-r border-black">{student.name}</td>
-
+                      <tr
+                        key={`co_${student.id}`}
+                        className="border-b border-black font-bold h-11 text-gray-900 hover:bg-sky-50/60 group"
+                      >
+                        <td className="p-2.5 text-left font-black uppercase text-neutral-900 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                          {student.name}
+                        </td>
                         {/* Sports Test */}
-                        <td className="p-2 border-r border-black">
+                        <td className="p-1.5 border-r border-black">
                           <input
                             type="number"
                             min={0}
@@ -706,7 +766,7 @@ export default function MarksEntryPage() {
                           />
                         </td>
                         {/* Sports Exam */}
-                        <td className="p-2 border-r border-black">
+                        <td className="p-1.5 border-r border-black">
                           <input
                             type="number"
                             min={0}
@@ -724,7 +784,7 @@ export default function MarksEntryPage() {
                           />
                         </td>
                         {/* Art Test */}
-                        <td className="p-2 border-r border-black">
+                        <td className="p-1.5 border-r border-black">
                           <input
                             type="number"
                             min={0}
@@ -742,7 +802,7 @@ export default function MarksEntryPage() {
                           />
                         </td>
                         {/* Art Exam */}
-                        <td className="p-2 border-r border-black">
+                        <td className="p-1.5 border-r border-black">
                           <input
                             type="number"
                             min={0}

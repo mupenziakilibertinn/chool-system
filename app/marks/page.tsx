@@ -420,7 +420,7 @@ export default function MarksEntryPage() {
   const isDesignatedClassTeacher = selectedAlloc && teacherData.classTeacherOf === selectedAlloc.class;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 text-xs font-sans pb-10 text-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-sky-700 via-blue-700 to-sky-800 text-xs font-sans pb-16 text-gray-800">
       {/* Top Bar with School Name, Motto & Teacher Controls */}
       <div className="bg-sky-950/95 text-white px-4 py-2.5 font-black shadow-md border-b border-sky-400/30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-2.5">
@@ -464,7 +464,7 @@ export default function MarksEntryPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 mt-3 space-y-3.5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 mt-3 space-y-4">
         {/* Stream & Term Selectors */}
         <div className="bg-white/95 border-2 border-sky-900 p-3 rounded-2xl shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3 font-black">
           <div>
@@ -499,7 +499,9 @@ export default function MarksEntryPage() {
           <div className="bg-white/95 border-2 border-sky-950 rounded-2xl shadow-md p-3.5 sm:p-4 space-y-3">
             <div className="flex justify-between items-center border-b border-sky-200 pb-2 gap-3 flex-wrap">
               <div>
-                <h2 className="font-black text-blue-950 uppercase text-xs">MARKS GRADING DASHBOARD</h2>
+                <h2 className="font-black text-blue-950 uppercase text-xs">
+                  MARKS GRADING DASHBOARD ({students.length} STUDENTS)
+                </h2>
                 <p className="text-[9px] text-sky-800 font-bold uppercase tracking-wider mt-0.5">
                   Stream {selectedAlloc.class} Level • {selectedAlloc.subject}
                 </p>
@@ -525,11 +527,12 @@ export default function MarksEntryPage() {
               </div>
             )}
 
-            <div className="overflow-x-auto max-h-[60vh] overflow-y-auto border-2 border-black rounded-lg">
+            {/* Full student list visible; horizontal scroll keeps names pinned on left */}
+            <div className="overflow-x-auto border-2 border-black rounded-lg">
               <table className="w-full text-center border-collapse font-black text-xs min-w-[760px]">
-                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider sticky top-0 z-30">
+                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider">
                   <tr>
-                    <th className="p-2.5 text-left min-w-[210px] w-[25%] border-r border-black align-middle sticky left-0 z-40 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
+                    <th className="p-2.5 text-left min-w-[220px] w-[25%] border-r border-black align-middle sticky left-0 z-20 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
                       STUDENT REGISTER ENTRY
                     </th>
                     {assessmentsList.map((key) => {
@@ -576,7 +579,7 @@ export default function MarksEntryPage() {
                     const studentRecord = marks[student.id] || {};
                     return (
                       <tr key={student.id} className="border-b border-black font-bold h-11 text-gray-900 hover:bg-sky-50/60 group">
-                        <td className="p-2.5 text-left font-black uppercase text-blue-950 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                        <td className="p-2.5 text-left font-black uppercase text-blue-950 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-10 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
                           {student.name}
                         </td>
                         {assessmentsList.map((key) => {
@@ -615,7 +618,7 @@ export default function MarksEntryPage() {
                     );
                   })}
                   <tr className="bg-blue-50/70 text-[9px] font-black tracking-wide text-blue-950 border-t-2 border-black h-14">
-                    <td className="p-2.5 text-left font-black uppercase bg-blue-900 text-white border-r border-black sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
+                    <td className="p-2.5 text-left font-black uppercase bg-blue-900 text-white border-r border-black sticky left-0 z-10 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
                       📊 COHORT LIVE INSIGHTS SUMMARY
                     </td>
                     {assessmentsList.map((key) => {
@@ -659,7 +662,7 @@ export default function MarksEntryPage() {
             <div className="flex justify-between items-center border-b border-sky-200 pb-2 gap-3 flex-wrap">
               <div>
                 <h2 className="font-black text-neutral-900 uppercase text-xs flex items-center gap-1.5">
-                  🌟 CO-CURRICULAR RESPONSIBILITY WORKSPACE
+                  🌟 CO-CURRICULAR RESPONSIBILITY WORKSPACE ({students.length} STUDENTS)
                 </h2>
                 <p className="text-[9px] text-sky-800 font-bold uppercase tracking-wider mt-0.5">
                   Stream {selectedAlloc.class} Domain Control Panel (Sports & Creative Art Only)
@@ -683,11 +686,12 @@ export default function MarksEntryPage() {
               )}
             </div>
 
-            <div className="overflow-x-auto max-h-[55vh] overflow-y-auto border-2 border-black rounded-lg">
+            {/* Full student list visible; horizontal scroll keeps names pinned on left */}
+            <div className="overflow-x-auto border-2 border-black rounded-lg">
               <table className="w-full text-center border-collapse font-black text-xs min-w-[760px]">
-                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider sticky top-0 z-30">
+                <thead className="bg-sky-100 border-b-2 border-black uppercase text-[9px] tracking-wider">
                   <tr>
-                    <th className="p-2.5 text-left min-w-[210px] w-[25%] border-r border-black align-middle sticky left-0 z-40 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
+                    <th className="p-2.5 text-left min-w-[220px] w-[25%] border-r border-black align-middle sticky left-0 z-20 bg-sky-100 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.3)]">
                       STUDENT LIST
                     </th>
                     {[
@@ -744,7 +748,7 @@ export default function MarksEntryPage() {
                         key={`co_${student.id}`}
                         className="border-b border-black font-bold h-11 text-gray-900 hover:bg-sky-50/60 group"
                       >
-                        <td className="p-2.5 text-left font-black uppercase text-neutral-900 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
+                        <td className="p-2.5 text-left font-black uppercase text-neutral-900 border-r border-black bg-white group-hover:bg-sky-50 sticky left-0 z-10 shadow-[2px_0_5px_-2px_rgba(12,74,110,0.25)]">
                           {student.name}
                         </td>
                         {/* Sports Test */}
